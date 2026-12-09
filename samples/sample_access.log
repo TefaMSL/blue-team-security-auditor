@@ -1,0 +1,6 @@
+192.0.2.15 - - [09/Dec/2026:10:01:02 +0000] "GET /index.html HTTP/1.1" 200 1024
+198.51.100.66 - - [09/Dec/2026:10:02:11 +0000] "GET /.env HTTP/1.1" 404 162
+203.0.113.99 - - [09/Dec/2026:10:03:45 +0000] "GET /api/items?id=1%20UNION%20SELECT%201,2 HTTP/1.1" 403 190
+Dec  9 10:05:01 lab-gw sshd[1201]: Failed password for invalid user admin from 198.51.100.66 port 51200 ssh2
+Dec  9 10:05:03 lab-gw sshd[1202]: Failed password for invalid user admin from 198.51.100.66 port 51201 ssh2
+Dec  9 10:05:05 lab-gw sshd[1203]: Failed password for invalid user admin from 198.51.100.66 port 51202 ssh2

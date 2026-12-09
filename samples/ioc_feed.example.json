@@ -1,0 +1,7 @@
+{
+  "feed_name": "sanitized-lab-iocs",
+  "malicious_ips": [
+    "198.51.100.66",
+    "203.0.113.99"
+  ]
+}

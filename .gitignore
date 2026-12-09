@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+Reports/
+*.csv
+.env
+.DS_Store
