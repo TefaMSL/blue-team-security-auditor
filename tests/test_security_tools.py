@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 
+from python.dns_email_sec_audit import evaluate_email_posture
 from python.log_ioc_hunter import hunt_log
 from python.tls_cert_auditor import evaluate_headers
 
@@ -18,6 +19,13 @@ class TestBlueTeamAuditor(unittest.TestCase):
         self.assertGreaterEqual(report["total_hits"], 4)
         self.assertEqual(len(report["brute_force_suspects"]), 1)
         self.assertEqual(report["brute_force_suspects"][0]["ip"], "198.51.100.66")
+
+    def test_dns_email_posture(self):
+        strong = evaluate_email_posture("example.com", "v=spf1 -all", "v=DMARC1; p=reject; rua=mailto:dmarc@example.com")
+        self.assertEqual(strong["status"], "STRONG")
+        weak = evaluate_email_posture("example.com", "v=spf1 +all", "v=DMARC1; p=none")
+        self.assertEqual(weak["status"], "NEEDS_HARDENING")
+        self.assertGreaterEqual(len(weak["issues"]), 2)
 
 
 if __name__ == "__main__":
