@@ -3,6 +3,7 @@ from pathlib import Path
 
 from python.dns_email_sec_audit import evaluate_email_posture
 from python.log_ioc_hunter import hunt_log
+from python.port_exposure_auditor import evaluate_ports
 from python.tls_cert_auditor import evaluate_headers
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
@@ -26,6 +27,13 @@ class TestBlueTeamAuditor(unittest.TestCase):
         weak = evaluate_email_posture("example.com", "v=spf1 +all", "v=DMARC1; p=none")
         self.assertEqual(weak["status"], "NEEDS_HARDENING")
         self.assertGreaterEqual(len(weak["issues"]), 2)
+
+    def test_port_exposure_policy(self):
+        ok = evaluate_ports([22, 443], {22, 80, 443})
+        self.assertTrue(ok["compliant"])
+        bad = evaluate_ports([22, 443, 2375, 6379], {22, 443})
+        self.assertFalse(bad["compliant"])
+        self.assertEqual(len(bad["high_risk_exposures"]), 2)
 
 
 if __name__ == "__main__":
