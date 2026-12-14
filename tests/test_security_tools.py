@@ -3,6 +3,7 @@ from pathlib import Path
 
 from python.dns_email_sec_audit import evaluate_email_posture
 from python.log_ioc_hunter import hunt_log
+from python.password_policy_audit import evaluate_policy
 from python.port_exposure_auditor import evaluate_ports
 from python.tls_cert_auditor import evaluate_headers
 
@@ -34,6 +35,13 @@ class TestBlueTeamAuditor(unittest.TestCase):
         bad = evaluate_ports([22, 443, 2375, 6379], {22, 443})
         self.assertFalse(bad["compliant"])
         self.assertEqual(len(bad["high_risk_exposures"]), 2)
+
+    def test_password_policy_audit(self):
+        good = evaluate_policy({"min_length": 14, "lockout_threshold": 5, "history_count": 24, "reversible_encryption": False, "mfa_enforced_admins": True})
+        self.assertTrue(good["compliant"])
+        weak = evaluate_policy({"min_length": 8, "lockout_threshold": 0, "history_count": 3, "reversible_encryption": True, "mfa_enforced_admins": False})
+        self.assertFalse(weak["compliant"])
+        self.assertEqual(len(weak["findings"]), 5)
 
 
 if __name__ == "__main__":
