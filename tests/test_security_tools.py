@@ -5,6 +5,7 @@ from python.dns_email_sec_audit import evaluate_email_posture
 from python.log_ioc_hunter import hunt_log
 from python.password_policy_audit import evaluate_policy
 from python.port_exposure_auditor import evaluate_ports
+from python.ssh_config_auditor import MOCK_SSHD, audit_sshd_config
 from python.tls_cert_auditor import evaluate_headers
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
@@ -42,6 +43,13 @@ class TestBlueTeamAuditor(unittest.TestCase):
         weak = evaluate_policy({"min_length": 8, "lockout_threshold": 0, "history_count": 3, "reversible_encryption": True, "mfa_enforced_admins": False})
         self.assertFalse(weak["compliant"])
         self.assertEqual(len(weak["findings"]), 5)
+
+    def test_sshd_config_audit(self):
+        ok = audit_sshd_config(MOCK_SSHD)
+        self.assertTrue(ok["compliant"])
+        bad = audit_sshd_config("PermitRootLogin yes\nPasswordAuthentication yes\nMaxAuthTries 6\n")
+        self.assertFalse(bad["compliant"])
+        self.assertGreaterEqual(len(bad["findings"]), 3)
 
 
 if __name__ == "__main__":
