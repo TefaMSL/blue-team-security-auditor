@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from python.dns_email_sec_audit import evaluate_email_posture
+from python.docker_compose_sec_audit import MOCK_HARDENED_COMPOSE, audit_compose_text
 from python.log_ioc_hunter import hunt_log
 from python.password_policy_audit import evaluate_policy
 from python.port_exposure_auditor import evaluate_ports
@@ -48,6 +49,13 @@ class TestBlueTeamAuditor(unittest.TestCase):
         ok = audit_sshd_config(MOCK_SSHD)
         self.assertTrue(ok["compliant"])
         bad = audit_sshd_config("PermitRootLogin yes\nPasswordAuthentication yes\nMaxAuthTries 6\n")
+        self.assertFalse(bad["compliant"])
+        self.assertGreaterEqual(len(bad["findings"]), 3)
+
+    def test_docker_compose_sec_audit(self):
+        ok = audit_compose_text(MOCK_HARDENED_COMPOSE)
+        self.assertTrue(ok["compliant"])
+        bad = audit_compose_text("services:\n  app:\n    image: nginx:latest\n    privileged: true\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\n")
         self.assertFalse(bad["compliant"])
         self.assertGreaterEqual(len(bad["findings"]), 3)
 
