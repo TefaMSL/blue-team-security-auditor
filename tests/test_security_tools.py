@@ -3,6 +3,7 @@ from pathlib import Path
 
 from python.dns_email_sec_audit import evaluate_email_posture
 from python.docker_compose_sec_audit import MOCK_HARDENED_COMPOSE, audit_compose_text
+from python.k8s_manifest_sec_audit import MOCK_HARDENED_K8S, audit_k8s_manifest
 from python.log_ioc_hunter import hunt_log
 from python.password_policy_audit import evaluate_policy
 from python.port_exposure_auditor import evaluate_ports
@@ -58,6 +59,13 @@ class TestBlueTeamAuditor(unittest.TestCase):
         bad = audit_compose_text("services:\n  app:\n    image: nginx:latest\n    privileged: true\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\n")
         self.assertFalse(bad["compliant"])
         self.assertGreaterEqual(len(bad["findings"]), 3)
+
+    def test_k8s_manifest_sec_audit(self):
+        ok = audit_k8s_manifest(MOCK_HARDENED_K8S)
+        self.assertTrue(ok["compliant"])
+        bad = audit_k8s_manifest("kind: Deployment\nspec:\n  containers:\n    - name: web\n      securityContext:\n        privileged: true\n")
+        self.assertFalse(bad["compliant"])
+        self.assertEqual(len(bad["findings"]), 5)
 
 
 if __name__ == "__main__":
